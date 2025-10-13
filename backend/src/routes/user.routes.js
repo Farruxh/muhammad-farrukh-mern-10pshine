@@ -5,7 +5,8 @@ import { registerUser,
       getCurrentUser, 
       deleteUser, 
       updateAccountDetails, 
-      refreshAccessToken 
+      refreshAccessToken, 
+      resetPassword
     } from "../controllers/user.controller.js";
 import { verifyJWT } from "../middleware/auth.middleware.js";
 import {Router} from "express"
@@ -22,5 +23,6 @@ router.route("/update-account").patch(verifyJWT , updateAccountDetails)
 router.route("/delete-account").delete(verifyJWT , deleteUser)
 
 router.route("/refresh-token").post(refreshAccessToken)
+router.route("/reset-password").patch(resetPassword)
 
 export default router
