@@ -3,6 +3,7 @@ import { Note } from "../models/notes.model.js";
 import { ApiError } from "../utilities/ApiError.js";
 import { ApiResponse } from "../utilities/ApiResponse.js";
 import logger from "../utilities/logger.js";
+import jwt from "jsonwebtoken";
 
 const options = {
         httpOnly : true,
@@ -153,7 +154,7 @@ const changeCurrentPassword = async (req, res) => {
         throw new ApiError(404, "User not found")
     }
 
-    const isPasswordValid = user.isPasswordCorrect(currentPassword)
+    const isPasswordValid = await user.isPasswordCorrect(currentPassword)
     if (!isPasswordValid) {
         logger.warn("Password is incorrect")
         throw new ApiError(401, "Password is incorrect")
@@ -172,7 +173,8 @@ const updateAccountDetails = async(req,res) => {
     const {username , fullName , email} = req.body
 
     const updateDetails = await User.findByIdAndUpdate(
-        req.user?._id, {
+        req.user?._id, 
+        {
             $set : {username , fullName , email}
         },
         {
@@ -192,7 +194,7 @@ const updateAccountDetails = async(req,res) => {
 const refreshAccessToken = async(req, res) => {
     const incomingRefreshToken = req.cookies?.refreshToken
     if (!incomingRefreshToken) {
-        logger.warn("Unauthorized Request (token incorrect)")
+        logger.warn("Unauthorized Request")
         throw new ApiError(401, "Unauthorized Request")
     }
 
@@ -219,8 +221,8 @@ const refreshAccessToken = async(req, res) => {
             new ApiResponse(200, {accessToken, refreshToken} , "Access Token refreshed Successfully")
         )
     } catch (error) {
-        logger.warn("Invalid refresh token")
-        throw new ApiError(401, error?.message || "Invalid refresh token")
+        logger.warn("Invalid or Malformed refresh token")
+        throw new ApiError(401, error?.message || "Invalid or Malformed refresh token")
     }
 
 }
@@ -233,6 +235,37 @@ const getCurrentUser = async(req, res) => {
     .status(200)
     .json(
         new ApiResponse(200, req.user, "User Fetched Successfully")
+    )
+}
+
+const resetPassword = async(req, res) => {
+    const { email , newPassword , confirmNewPassword } = req.body
+
+    if (!(email && newPassword && confirmNewPassword)) {
+        logger.warn("All Fields required")
+        throw new ApiError(404 , "All Fields required")
+    }
+
+    const user = await User.findOne({email})
+
+    if (!user) {
+        logger.warn("User with the entered email not found")
+        throw new ApiError(404, "User with the entered email not found")
+    }
+
+    if (newPassword !== confirmNewPassword) {
+        logger.warn("New and Confirm New Password both should be same")
+        throw new ApiError(404, "New and Confirm New Password both should be same")
+    }
+
+
+    user.password = newPassword
+    await user.save({validateBeforeSave : false})
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, {} , "Password Reset Successfully")
     )
 }
 
@@ -261,5 +294,7 @@ export {
     updateAccountDetails,
     refreshAccessToken,
     getCurrentUser,
-    deleteUser
+    resetPassword,
+    deleteUser,
+    generateAccessAndRefreshTokens
 }
