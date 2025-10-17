@@ -6,7 +6,7 @@ import logger from "../utilities/logger.js";
 const createNotes = async (req, res) => {
     const {title , content} = req.body
 
-    if (!(title || content)) {
+    if (!title || !content) {
         logger.warn("Content or title not found")
         throw new ApiError(404, "Content and title is required")
     }
@@ -60,7 +60,7 @@ const updateNotes = async (req, res) => {
         logger.warn("notesId not found")
         throw new ApiError(400, "Note ID is required");
     }
-    if (!(updatedtitle || updatedContent)) {
+    if (!updatedtitle || !updatedContent) {
         logger.warn("new content not found")
         throw new ApiError(400, "At least one field (title or content) is required");
     }
