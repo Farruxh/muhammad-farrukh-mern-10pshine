@@ -6,9 +6,11 @@ import logger from "../utilities/logger.js";
 import jwt from "jsonwebtoken";
 
 const options = {
-        httpOnly : true,
-        secure: true
-    }
+    httpOnly : true,
+    secure: false,
+    sameSite: "lax",
+    path: "/"
+}
 
 const generateAccessAndRefreshTokens = async (userId) => {
     try {
