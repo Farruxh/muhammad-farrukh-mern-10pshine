@@ -21,6 +21,8 @@ const { Note } = await import("../models/notes.model.js")
 const {
     createNotes,
     getNotes,
+    getNoteById,
+    getNoteByText,
     updateNotes,
     deleteNotes
 } = await import("../controllers/notes.controller.js")
@@ -80,6 +82,61 @@ describe("Notes Controller Test" , () => {
             Note.find = jest.fn().mockResolvedValue([])
 
             await expect(getNotes(req,res)).rejects.toThrow("No Notes for this user")
+        })
+
+        test("Notes fetched by Id successfully" , async () => {
+            const req = { params : { notesId : 2334567} }
+            const res = mockResponse()
+
+            Note.findById = jest.fn().mockResolvedValue(true)
+
+            await getNoteById(req, res)
+
+            expect(res.status).toHaveBeenCalledWith(200)
+        })
+
+        test("Throw error if there is no notesId" ,async () => {
+            const req = { params : {} }
+            const res = mockResponse()
+            
+            await expect(getNoteById(req,res)).rejects.toThrow("Note ID is required")
+        })
+
+        test("Throw error if there is no note found with requested id" , async () => {
+            const req = { params : {notesId : 123456}}
+            const res = mockResponse()
+
+            Note.findById = jest.fn().mockResolvedValue(false)
+
+            await expect(getNoteById(req,res)).rejects.toThrow("Note not found")
+        })
+
+        test("Notes Fetched By text (title/content) successfully" , async () => {
+            const req = { query : { text : "Hello" } }
+            const res = mockResponse()
+
+            Note.find = jest.fn().mockResolvedValue([true])
+
+            await getNoteByText(req, res)
+
+            expect(res.status).toHaveBeenCalledWith(200)
+        })
+
+        test("Throw error if there is no note found with the requested text" , async () => {
+            const req = { query : { text : "ghlj" } }
+            const res = mockResponse()
+
+            Note.find = jest.fn().mockResolvedValue([])
+
+            await expect(getNoteByText(req,res)).rejects.toThrow("Note with this text not found")
+        })
+
+        test("Throw error if text not found" , async () => {
+            const req = { query : {} }
+            const res = mockResponse()
+            
+            await expect(getNoteByText(req,res)).rejects.toThrow("Text required")
+
         })
     })
 

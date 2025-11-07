@@ -52,6 +52,57 @@ const getNotes = async (req, res) => {
     )
 }
 
+const getNoteById = async (req, res) => {
+    const { notesId } = req.params
+
+    if (!notesId) {
+        logger.warn("notesId not found")
+        throw new ApiError(400, "Note ID is required");
+    }
+
+    const note = await Note.findById( notesId )
+
+    if (!note) {
+        logger.warn("Note not found")
+        throw new ApiError(404 , "Note not found")
+    }
+
+    logger.info({note} , "Note for the requested id")
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, note , "Note with requested Id Fetched Successfully")
+    )
+}
+
+const getNoteByText = async (req, res) => {
+    const { text } = req.query
+
+    if (!text) {
+        logger.warn("Text required")
+        throw new ApiError(400 , "Text required")
+    }
+
+    const note = await Note.find({
+        $or : [
+            { title: { $regex: text, $options: "i" } },
+            { content : { $regex : text , $options : "i"}}
+        ]
+    })
+
+    if (!note.length) {
+        logger.warn("No note found with this text")
+        throw new ApiError(404, "Note with this text not found")
+    }
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, note , "Notes with the requested query found successfullly")
+    )
+}
+
 const updateNotes = async (req, res) => {
     const {notesId} = req.params
     const {updatedtitle, updatedContent} = req.body
@@ -116,6 +167,8 @@ const deleteNotes = async(req, res) => {
 export {
     createNotes,
     getNotes,
+    getNoteById,
+    getNoteByText,
     updateNotes,
     deleteNotes
 }
