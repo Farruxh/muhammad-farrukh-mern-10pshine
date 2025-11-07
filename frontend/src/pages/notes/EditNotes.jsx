@@ -27,7 +27,6 @@ export default function EditNotes(){
       "paragraph",
       "align",     
       "link",
-      "table",
       "ul",
       "ol",
       "link",

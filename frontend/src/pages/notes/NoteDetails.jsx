@@ -8,7 +8,7 @@ export default function NoteDetails() {
   const { data: note } = useLoaderData();
   const navigate = useNavigate();
   function stripHTML(html){
-    return html.replace(/<[^>]*>?/gm , "")
+    return html.replace(/<[^>]*>?/gm , " ")
   }
   const [isOpen , setIsOpen] = useState(false)
 

@@ -27,7 +27,6 @@ export default function AddNote() {
       "paragraph",
       "align",     
       "link",
-      "table",
       "ul",
       "ol",
       "link",
